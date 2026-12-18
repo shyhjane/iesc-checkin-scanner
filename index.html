@@ -221,8 +221,11 @@ async function onScanSuccess(decodedText) {
     // 建立表單，將 QR Code 傳回 Apps Script
     const form = document.createElement('form');
     form.method = 'POST';
-    form.action =
-      'https://script.google.com/macros/s/AKfycbw8ddLnVEjTsHSyjl4EMAFoxRkl5N0aEv6uJ2DTiknl9XvuzUEVANVmF3nv-cZSbnov/exec';
+    // 回傳網址：由報到系統以 ?post= 帶入（只接受 Apps Script 網頁應用程式網址），沒有時使用舊網址
+    const postParam = new URLSearchParams(window.location.search).get('post') || '';
+    form.action = /^https:\/\/script\.google\.com\/macros\/s\/[-\w]+\/exec$/.test(postParam)
+      ? postParam
+      : 'https://script.google.com/macros/s/AKfycbw8ddLnVEjTsHSyjl4EMAFoxRkl5N0aEv6uJ2DTiknl9XvuzUEVANVmF3nv-cZSbnov/exec';
     form.target = 'relayPostFrame';
     form.style.display = 'none';
 
