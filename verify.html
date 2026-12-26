@@ -8,12 +8,18 @@ var API = "https://script.google.com/macros/s/AKfycbx2qSV0cZzRZee3Lhp5ZrHm8PaU8-
 function e(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function r(d){return d?(+d.slice(0,4)-1911)+'/'+d.slice(5,7)+'/'+d.slice(8,10):'';}
 var c=(location.search.match(/[?&]c=([^&]+)/)||[])[1]||'';
-fetch(API+'?page=verifyjson&c='+c,{credentials:'omit'}).then(function(x){return x.json();}).then(function(x){
+var U=API+'?page=verifyjson&c='+c;
+function fail(m){document.getElementById('b').innerHTML='<div class="st bad">暫時無法查詢</div><p>'+m+'</p><p style="font-size:12px;color:#888;word-break:break-all">查詢網址：'+e(U)+'</p>';}
+if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(API)){fail('驗證頁檔案沒有設定系統網址，請在系統重新下載 verify.html。');}
+else fetch(U,{credentials:'omit'}).then(function(x){if(!x.ok)throw new Error('HTTP '+x.status);return x.text();}).then(function(t){
+  var x;try{x=JSON.parse(t);}catch(er){throw new Error(/accounts\.google|ServiceLogin|登入/.test(t)?'LOGIN':'HTML');}
+  return x;}).then(function(x){
   document.getElementById('org').textContent=x.org||'';document.title='證書驗證｜'+(x.org||'');
   if(!x.ok){document.getElementById('b').innerHTML='<div class="st bad">查無此證書</div><p>請確認 QR Code 是否完整，或洽本會。</p>';}
   else{var k=x.status==='有效'?'ok':x.status==='已卸任'?'end':'bad',rows=[['證書編號',x.no],['姓名',x.name],['職稱',x.title],['任期',r(x.termStart)+' 至 '+r(x.termEnd)],['核發日期',r(x.issueDate)]];
     if(x.reason)rows.push(['說明',x.reason]);
     document.getElementById('b').innerHTML='<div class="st '+k+'">'+e(x.status)+'</div><table>'+rows.map(function(a){return '<tr><th>'+a[0]+'</th><td>'+e(a[1])+'</td></tr>';}).join('')+'</table>';}
   document.getElementById('n').textContent='查詢時間：'+r(x.checkedAt);
-}).catch(function(){document.getElementById('b').innerHTML='<div class="st bad">暫時無法查詢</div><p>請稍後再試。</p>';});
+}).catch(function(er){var m=String(er&&er.message||er);
+  fail(m==='LOGIN'?'系統要求登入 Google：請把 Apps Script 部署的「存取權」設為「所有人」。':m==='HTML'?'系統回傳的不是查詢結果：可能還沒部署含查詢功能的新版本（Code.gs、Meet.gs），或網址屬於另一個部署。':'連線失敗（'+e(m)+'）：請確認部署存取權為「所有人」，稍後再試。');});
 </script></body></html>
