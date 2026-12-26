@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>理監事證書狀態查詢</title><style>
+body{font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;background:#f4f1f5;margin:0;padding:24px;color:#1d1a24}.c{max-width:520px;margin:0 auto;background:#fff;border-radius:16px;padding:24px 22px;box-shadow:0 4px 18px rgba(0,0,0,.08)}
+h1{font-size:20px;margin:0 0 4px}.sub{color:#666;font-size:14px;margin-bottom:18px}.st{font-size:28px;font-weight:700;text-align:center;border-radius:12px;padding:12px;margin-bottom:16px}
+.ok{background:#e5f6ec;color:#127a3d}.end{background:#eef0f4;color:#4b5563}.bad{background:#fdecef;color:#b3122b}.wait{background:#f3f3f3;color:#666}table{width:100%;border-collapse:collapse}th{text-align:left;width:7em;color:#666;font-weight:500}th,td{padding:8px 4px;border-top:1px solid #eee}.n{color:#777;font-size:13px;margin-top:18px}
+</style></head><body><div class="c"><h1 id="org">理監事證書</h1><div class="sub">理監事證書狀態查詢</div><div id="b"><div class="st wait">查詢中…</div></div><p class="n" id="n"></p></div>
+<script>
+var API = "https://script.google.com/macros/s/AKfycbx2qSV0cZzRZee3Lhp5ZrHm8PaU8-P2YVhlDSS0OXciGmT3fgY801phPb84qt8adULj/exec";
+function e(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function r(d){return d?(+d.slice(0,4)-1911)+'/'+d.slice(5,7)+'/'+d.slice(8,10):'';}
+var c=(location.search.match(/[?&]c=([^&]+)/)||[])[1]||'';
+fetch(API+'?page=verifyjson&c='+c,{credentials:'omit'}).then(function(x){return x.json();}).then(function(x){
+  document.getElementById('org').textContent=x.org||'';document.title='證書驗證｜'+(x.org||'');
+  if(!x.ok){document.getElementById('b').innerHTML='<div class="st bad">查無此證書</div><p>請確認 QR Code 是否完整，或洽本會。</p>';}
+  else{var k=x.status==='有效'?'ok':x.status==='已卸任'?'end':'bad',rows=[['證書編號',x.no],['姓名',x.name],['職稱',x.title],['任期',r(x.termStart)+' 至 '+r(x.termEnd)],['核發日期',r(x.issueDate)]];
+    if(x.reason)rows.push(['說明',x.reason]);
+    document.getElementById('b').innerHTML='<div class="st '+k+'">'+e(x.status)+'</div><table>'+rows.map(function(a){return '<tr><th>'+a[0]+'</th><td>'+e(a[1])+'</td></tr>';}).join('')+'</table>';}
+  document.getElementById('n').textContent='查詢時間：'+r(x.checkedAt);
+}).catch(function(){document.getElementById('b').innerHTML='<div class="st bad">暫時無法查詢</div><p>請稍後再試。</p>';});
+</script></body></html>
